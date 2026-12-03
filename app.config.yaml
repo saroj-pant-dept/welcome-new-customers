@@ -5,8 +5,3 @@ extensions:
     $include: src/commerce-extensibility-1/ext.config.yaml
   commerce/configuration/1:
     $include: src/commerce-configuration-1/ext.config.yaml
-application:
-  runtimeManifest:
-    database:
-      auto-provision: false
-      region: amer

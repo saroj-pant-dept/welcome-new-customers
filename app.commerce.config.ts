@@ -5,7 +5,7 @@ export default defineConfig({
     id: 'proj-f1b222e0-b309-4497-a92b-ed19b9968703',
     displayName: 'proj-f1b222e0-b309-4497-a92b-ed19b9968703',
     description: 'Commerce App Builder application',
-    version: '1.0.0',
+    version: '1.1.0',
   },
   eventing: {
     commerce: [{
