@@ -1,0 +1,22 @@
+# Secrets and local credentials: never commit
+.env
+.env.*
+!.env.example
+.aio
+*.pem
+*.key
+workspace.json
+*-workspace.json
+console.json
+**/credentials*.json
+
+# App Builder build and deploy output
+dist/
+.parcel-cache/
+.manifest-dist.yml
+
+# Dependencies and tooling
+node_modules/
+coverage/
+.DS_Store
+*.log
