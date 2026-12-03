@@ -14,6 +14,11 @@ operations:
       impl: app-management/installation
 
 runtimeManifest:
+  # Database Storage for welcome-delivery-history. Region is fixed: the same
+  # value must be used in every aio-lib-db init call; changing it means deleting the DB.
+  database:
+    auto-provision: true
+    region: amer
   packages:
     # This package definition is auto-generated. Do not remove or manually edit.
     app-management:
@@ -62,3 +67,5 @@ runtimeManifest:
           runtime: nodejs:24
           annotations:
             require-adobe-auth: false
+            # Passes workspace IMS credentials so the action can open Database Storage.
+            include-ims-credentials: true
