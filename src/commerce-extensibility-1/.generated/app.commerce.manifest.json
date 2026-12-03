@@ -1,0 +1,53 @@
+{
+  "businessConfig": {
+    "schema": [
+      {
+        "default": "https://aisenseapi.com/services/v1/webhook_capture",
+        "label": "AISense Webhook Capture Base URL",
+        "name": "aisense_webhook_capture_base_url",
+        "type": "url"
+      }
+    ]
+  },
+  "eventing": {
+    "commerce": [
+      {
+        "events": [
+          {
+            "description": "Customer entity saved after its transaction commits.",
+            "fields": [
+              {
+                "name": "id"
+              },
+              {
+                "name": "email"
+              },
+              {
+                "name": "created_at"
+              },
+              {
+                "name": "updated_at"
+              }
+            ],
+            "label": "Customer Saved",
+            "name": "observer.customer_save_commit_after",
+            "runtimeActions": [
+              "customer-welcome/notify-new-customer"
+            ]
+          }
+        ],
+        "provider": {
+          "description": "Detect newly created Commerce customers.",
+          "label": "Customer Welcome Events"
+        }
+      }
+    ]
+  },
+  "metadata": {
+    "description": "Commerce App Builder application",
+    "displayName": "proj-f1b222e0-b309-4497-a92b-ed19b9968703",
+    "id": "proj-f1b222e0-b309-4497-a92b-ed19b9968703",
+    "upgradeMode": "manual",
+    "version": "1.0.0"
+  }
+}
