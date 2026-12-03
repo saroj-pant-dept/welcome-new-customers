@@ -20,7 +20,7 @@ test('creates session with empty body and posts payload to returned update URL',
     requests.push({ url, options });
     return requests.length === 1 ? new Response(JSON.stringify({ capture_id: 'cap-1', update_url: 'https://merchant.example/update/cap-1' })) : new Response('{}');
   };
-  assert.equal(await sendWelcome({ baseUrl: 'https://merchant.example/capture', email: 'new@example.com', created_at: '2026-11-30 22:00:00', customerId: '123', fetchImpl, logger: silent }), 'cap-1');
+  assert.equal(await sendWelcome({ baseUrl: 'https://merchant.example/capture', email: 'new@example.com', created_at: '2026-11-30 22:00:00', ref: 'ref-123', fetchImpl, logger: silent }), 'cap-1');
   assert.equal(requests[0].url, 'https://merchant.example/capture');
   assert.equal(requests[0].options.method, 'POST');
   assert.equal(requests[0].options.body, '');

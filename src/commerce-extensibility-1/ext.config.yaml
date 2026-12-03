@@ -65,6 +65,8 @@ runtimeManifest:
           function: actions/notify-new-customer/index.js
           web: "no"
           runtime: nodejs:24
+          inputs:
+            CUSTOMER_KEY_SALT: $CUSTOMER_KEY_SALT
           annotations:
             require-adobe-auth: false
             # Passes workspace IMS credentials so the action can open Database Storage.

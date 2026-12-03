@@ -1,0 +1,29 @@
+web: web-src
+
+# The [pre-app-build, pre-app-dev, pre-app-run] hooks are auto-generated. Do not remove or manually edit.
+hooks:
+  pre-app-build: EXTENSION=backend-ui/2 npx aio-commerce-lib-app hooks pre-app-build
+  pre-app-dev: EXTENSION=backend-ui/2 npx aio-commerce-lib-app hooks pre-app-dev
+  pre-app-run: EXTENSION=backend-ui/2 npx aio-commerce-lib-app hooks pre-app-run
+
+operations:
+  view:
+    - type: web
+      impl: index.html
+
+runtimeManifest:
+  packages:
+    welcome-admin:
+      license: Apache-2.0
+      actions:
+        # Read-only welcome-delivery history for the Admin UI view.
+        delivery-history:
+          function: actions/delivery-history/index.js
+          web: "yes"
+          runtime: nodejs:24
+          inputs:
+            CUSTOMER_KEY_SALT: $CUSTOMER_KEY_SALT
+          annotations:
+            require-adobe-auth: true
+            include-ims-credentials: true
+            final: true

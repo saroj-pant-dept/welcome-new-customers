@@ -22,6 +22,26 @@ export default defineConfig({
       }],
     }],
   },
+  installation: {
+    customInstallationSteps: [{
+      script: './scripts/setup-delivery-history.js',
+      name: 'Set up welcome-delivery-history collection',
+      description: 'Creates the welcome-delivery-history collection with a unique index on attempt_id and a customer_key + event_time index.',
+    }],
+  },
+  adminUi: {
+    customer: {
+      massActions: [{
+        id: 'welcome-delivery-history',
+        label: 'View welcome delivery history',
+        description: 'Read-only welcome notification attempts for one customer.',
+        type: 'view',
+        path: '#/welcome-delivery-history',
+        selectionLimit: 1,
+        aclProtected: true,
+      }],
+    },
+  },
   businessConfig: {
     schema: [{
       name: 'aisense_webhook_capture_base_url',

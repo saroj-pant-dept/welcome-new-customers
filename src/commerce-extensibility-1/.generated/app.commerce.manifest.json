@@ -1,4 +1,19 @@
 {
+  "adminUi": {
+    "customer": {
+      "massActions": [
+        {
+          "aclProtected": true,
+          "description": "Read-only welcome notification attempts for one customer.",
+          "id": "welcome-delivery-history",
+          "label": "View welcome delivery history",
+          "path": "#/welcome-delivery-history",
+          "selectionLimit": 1,
+          "type": "view"
+        }
+      ]
+    }
+  },
   "businessConfig": {
     "schema": [
       {
@@ -40,6 +55,15 @@
           "description": "Detect newly created Commerce customers.",
           "label": "Customer Welcome Events"
         }
+      }
+    ]
+  },
+  "installation": {
+    "customInstallationSteps": [
+      {
+        "description": "Creates the welcome-delivery-history collection with a unique index on attempt_id and a customer_key + event_time index.",
+        "name": "Set up welcome-delivery-history collection",
+        "script": "./scripts/setup-delivery-history.js"
       }
     ]
   },
