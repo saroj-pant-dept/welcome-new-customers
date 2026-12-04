@@ -1,5 +1,7 @@
 # The [pre-app-build] hooks are auto-generated. Do not remove or manually edit.
 hooks:
+  # aio app test runs jest by default; this app uses node --test.
+  test: "echo 'configuration/1: generated actions only, no unit tests'"
   pre-app-build: EXTENSION=configuration/1 npx aio-commerce-lib-app hooks pre-app-build
 
 operations:
