@@ -44,7 +44,8 @@ async function post(url, body, { fetchImpl, sleep, logger, ref, captureId, opera
       }
       return response;
     } catch (error) {
-      const transient = TRANSIENT.has(error?.status) || ['ETIMEDOUT', 'TimeoutError'].includes(error?.code || error?.name);
+      // AbortSignal.timeout throws a DOMException named TimeoutError with numeric code 23, so check name and code separately.
+      const transient = TRANSIENT.has(error?.status) || error?.name === 'TimeoutError' || error?.code === 'ETIMEDOUT';
       logger.error({ operation, ref, captureId, attempt, errorType: error?.name || 'Error', status: error?.status });
       if (!transient || attempt === 2) throw new CaptureError(operation, error);
       await sleep(100 * (2 ** attempt));

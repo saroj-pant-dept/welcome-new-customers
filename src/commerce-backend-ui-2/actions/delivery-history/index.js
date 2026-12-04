@@ -1,8 +1,10 @@
 import { customerKey, DEFAULT_PAGE_SIZE, isValidCustomerId, MAX_PAGE_SIZE, openHistory } from '../../../shared/history.js';
+import { bearerFrom, checkCustomerAccess, commerceBaseUrl } from './authorize.js';
 
 // Read-only delivery history for one customer, for the Admin UI view.
-// Protected by require-adobe-auth: callers send the admin's IMS token and org.
-// Accepts only scalar inputs; the one-way key is derived here, server-side.
+// require-adobe-auth proves a valid IMS token for the org; checkCustomerAccess
+// then asks Commerce, with the caller's own token, whether this admin may see
+// the customer. Accepts only scalar inputs; the one-way key is derived here.
 
 const ISO_CURSOR = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{3})?Z$/;
 
@@ -22,10 +24,29 @@ export function parseRequest(params) {
   return { customerId: String(customerId), limit: pageSize, before };
 }
 
-export function createHandler({ openStore = openHistory, logger = console } = {}) {
+export function createHandler({ openStore = openHistory, checkAccess = checkCustomerAccess, logger = console } = {}) {
   return async function main(params) {
     const request = parseRequest(params);
     if (request.error) return request.error;
+
+    const authorization = bearerFrom(params.__ow_headers);
+    if (!authorization) return { statusCode: 401, body: { error: 'unauthorized' } };
+    const baseUrl = commerceBaseUrl(params.COMMERCE_BASE_URL);
+    if (!baseUrl) {
+      logger.error({ operation: 'delivery_history', category: 'config', errorType: 'MissingCommerceBaseUrl' });
+      return { statusCode: 500, body: { error: 'authorization_unavailable' } };
+    }
+
+    // Fail closed: no history unless Commerce confirms this admin can see the customer.
+    let access;
+    try {
+      access = await checkAccess({ baseUrl, authorization, customerId: request.customerId });
+    } catch (error) {
+      logger.error({ operation: 'customer_access_check', errorType: error?.name || 'Error', reason: error?.reason });
+      return { statusCode: 503, body: { error: 'authorization_unavailable' } };
+    }
+    if (access === 'forbidden') return { statusCode: 403, body: { error: 'forbidden' } };
+    if (access === 'not_found') return { statusCode: 404, body: { error: 'customer_not_found' } };
 
     let key;
     try {

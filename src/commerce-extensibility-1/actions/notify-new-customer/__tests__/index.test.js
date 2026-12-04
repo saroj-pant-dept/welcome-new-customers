@@ -85,3 +85,14 @@ test('event time is normalised to ISO-8601 UTC', () => {
   assert.equal(toEventTime('2026-11-30 23:22:16'), '2026-11-30T23:22:16.000Z');
   assert.equal(toEventTime('not a date'), null);
 });
+
+test('unreadable webhook configuration sends nothing and is recorded as a config failure', async () => {
+  const { collection, openStore } = storeWith();
+  let sends = 0;
+  const main = createHandler({ initializeConfig: async () => { throw new Error('config service down'); }, notify: async () => { sends++; return 'x'; }, openStore, logger: recorder().logger });
+  assert.deepEqual(await main(event()), { statusCode: 502, body: { error: 'welcome_notification_failed' } });
+  const [doc] = collection.docs.values();
+  assert.equal(doc.status, 'failed');
+  assert.equal(doc.error_category, 'config');
+  assert.equal(sends, 0);
+});

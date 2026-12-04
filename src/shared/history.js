@@ -58,6 +58,7 @@ export function attemptId(salt, customerId, createdAt) {
 // Bounded error categories. Never store a raw message or response body.
 /** @param {any} error @returns {string} */
 export function errorCategory(error) {
+  if (error?.name === 'ConfigError') return 'config';
   const status = error?.cause?.status ?? error?.status;
   const name = error?.cause?.name ?? error?.name;
   if (name === 'TimeoutError' || error?.cause?.code === 'ETIMEDOUT') return 'upstream_timeout';

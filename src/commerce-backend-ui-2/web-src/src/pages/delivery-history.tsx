@@ -20,6 +20,8 @@ type State =
   | { kind: "loading" }
   | { kind: "invalid" }
   | { kind: "error" }
+  | { kind: "forbidden" }
+  | { kind: "not_found" }
   | { kind: "ready"; attempts: Attempt[]; nextBefore: string | null };
 
 const CUSTOMER_ID = /^[1-9][0-9]{0,11}$/;
@@ -58,6 +60,14 @@ export function DeliveryHistoryPage() {
       const response = await fetch(url, {
         headers: { Authorization: `Bearer ${imsToken}`, "x-gw-ims-org-id": imsOrgId },
       });
+      if (response.status === 403) {
+        setState({ kind: "forbidden" });
+        return;
+      }
+      if (response.status === 404) {
+        setState({ kind: "not_found" });
+        return;
+      }
       if (!response.ok) {
         setState({ kind: "error" });
         return;
@@ -79,7 +89,7 @@ export function DeliveryHistoryPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [customerId, imsToken, imsOrgId, imsPending]);
 
-  const close = () => (host.error ? undefined : host.data?.actions.close());
+  const close = () => (host.error ? undefined : host.actions.close());
 
   return (
     <div className={style({ margin: 16, display: "flex", flexDirection: "column", gap: 12 })}>
@@ -87,6 +97,8 @@ export function DeliveryHistoryPage() {
       {state.kind === "loading" && <Text>Loading…</Text>}
       {state.kind === "invalid" && <Text>Select exactly one customer to view their welcome history.</Text>}
       {state.kind === "error" && <Text>Delivery history is unavailable right now. Try again later.</Text>}
+      {state.kind === "forbidden" && <Text>Your Admin role does not allow viewing this customer.</Text>}
+      {state.kind === "not_found" && <Text>This customer no longer exists.</Text>}
       {state.kind === "ready" && state.attempts.length === 0 && <Text>No welcome attempts yet for this customer.</Text>}
       {state.kind === "ready" && state.attempts.length > 0 && (
         <table>

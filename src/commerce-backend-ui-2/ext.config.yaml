@@ -23,6 +23,9 @@ runtimeManifest:
           runtime: nodejs:24
           inputs:
             CUSTOMER_KEY_SALT: $CUSTOMER_KEY_SALT
+            # ACCS REST base (https://<region>.api.commerce.adobe.com/<tenant>); used to check
+            # with the admin's own token that they may see the requested customer.
+            COMMERCE_BASE_URL: $COMMERCE_BASE_URL
           annotations:
             require-adobe-auth: true
             include-ims-credentials: true

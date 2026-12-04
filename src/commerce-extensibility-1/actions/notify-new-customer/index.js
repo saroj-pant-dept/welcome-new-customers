@@ -59,8 +59,14 @@ export function createHandler({
     }
 
     try {
-      await initializeConfig({ schema });
-      const baseUrl = await getBaseUrl();
+      let baseUrl;
+      try {
+        await initializeConfig({ schema });
+        baseUrl = await getBaseUrl();
+      } catch (error) {
+        // Configuration unreadable: nothing is sent, and the attempt is recorded as a config failure.
+        throw Object.assign(new Error('Configuration unavailable', { cause: error }), { name: 'ConfigError' });
+      }
       const capture_id = await notify({ email: customer.email, created_at: customer.created_at, ref, baseUrl, logger });
       await history.store.markDelivered(ids.attempt_id, capture_id).catch((error) => {
         // Sent but not recorded: keep the 200 so I/O Events does not resend.
