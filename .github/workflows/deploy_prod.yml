@@ -103,13 +103,6 @@ jobs:
           # App inputs referenced as $VARS in the ext.config.yaml manifests. Adobe's
           # generated workflow omits these; without them the actions deploy unconfigured.
           CUSTOMER_KEY_SALT: ${{ secrets.CUSTOMER_KEY_SALT }}
-          AIO_COMMERCE_AUTH_IMS_CLIENT_ID: ${{ secrets.AIO_COMMERCE_AUTH_IMS_CLIENT_ID }}
-          AIO_COMMERCE_AUTH_IMS_CLIENT_SECRETS: ${{ secrets.AIO_COMMERCE_AUTH_IMS_CLIENT_SECRETS }}
-          AIO_COMMERCE_AUTH_IMS_TECHNICAL_ACCOUNT_ID: ${{ secrets.AIO_COMMERCE_AUTH_IMS_TECHNICAL_ACCOUNT_ID }}
-          AIO_COMMERCE_AUTH_IMS_TECHNICAL_ACCOUNT_EMAIL: ${{ secrets.AIO_COMMERCE_AUTH_IMS_TECHNICAL_ACCOUNT_EMAIL }}
-          AIO_COMMERCE_AUTH_IMS_ORG_ID: ${{ secrets.AIO_COMMERCE_AUTH_IMS_ORG_ID }}
-          AIO_COMMERCE_AUTH_IMS_SCOPES: ${{ secrets.AIO_COMMERCE_AUTH_IMS_SCOPES }}
-          AIO_COMMERCE_CONFIG_ENCRYPTION_KEY: ${{ secrets.AIO_COMMERCE_CONFIG_ENCRYPTION_KEY }}
           COMMERCE_BASE_URL: ${{ vars.COMMERCE_BASE_URL }}
           LOG_LEVEL: ${{ vars.LOG_LEVEL }}
         uses: adobe/aio-apps-action@6d7fdea67de9ef5ee3bf4c730aeaa5eaa7e2c533 # 4.1.0

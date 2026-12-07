@@ -31,28 +31,44 @@ Production is set up for review only. It is never deployed as part of the lab.
 
 ## Environment secrets and variables
 
-Set these per environment. `stage` and `stage-deploy` hold the same Stage workspace values; `production` holds Production values.
+Every secret lives in a GitHub Environment. There are **no repository-level secrets**. Each environment holds only what its jobs use.
 
-Secrets used by Adobe's generated steps:
-- `CLIENTID`, `CLIENTSECRET`, `TECHNICALACCID`, `TECHNICALACCEMAIL`, `IMSORGID`, `SCOPES` (OAuth server-to-server credential)
-- `AIO_RUNTIME_NAMESPACE`, `AIO_RUNTIME_AUTH`
-- `AIO_PROJECT_ID`, `AIO_PROJECT_NAME`, `AIO_PROJECT_ORG_ID`, `AIO_PROJECT_WORKSPACE_ID`, `AIO_PROJECT_WORKSPACE_NAME`, `AIO_PROJECT_WORKSPACE_DETAILS_SERVICES`
+| Name | Kind | `stage` (PR tests) | `stage-deploy` | `production` |
+|---|---|---|---|---|
+| `CLIENTID`, `CLIENTSECRET`, `TECHNICALACCID`, `TECHNICALACCEMAIL`, `IMSORGID`, `SCOPES` | secret | yes | yes | not populated |
+| `AIO_RUNTIME_NAMESPACE` | secret | yes | yes | not populated |
+| `AIO_RUNTIME_AUTH` | secret | no | yes | not populated |
+| `AIO_PROJECT_ID`, `AIO_PROJECT_NAME`, `AIO_PROJECT_ORG_ID`, `AIO_PROJECT_WORKSPACE_ID`, `AIO_PROJECT_WORKSPACE_NAME`, `AIO_PROJECT_WORKSPACE_DETAILS_SERVICES` | secret | no | yes | not populated |
+| `CUSTOMER_KEY_SALT` | secret | no | yes | not populated |
+| `COMMERCE_BASE_URL`, `LOG_LEVEL` | variable | no | yes | not populated |
 
-App inputs. Deploy jobs only; the manifests reference them as `$VARS`.
-- Secrets:
-  - `CUSTOMER_KEY_SALT`
-  - `AIO_COMMERCE_AUTH_IMS_CLIENT_ID`, `AIO_COMMERCE_AUTH_IMS_CLIENT_SECRETS`, `AIO_COMMERCE_AUTH_IMS_TECHNICAL_ACCOUNT_ID`, `AIO_COMMERCE_AUTH_IMS_TECHNICAL_ACCOUNT_EMAIL`, `AIO_COMMERCE_AUTH_IMS_ORG_ID`, `AIO_COMMERCE_AUTH_IMS_SCOPES`
-  - `AIO_COMMERCE_CONFIG_ENCRYPTION_KEY`
-- Variables (not secret): `COMMERCE_BASE_URL`, `LOG_LEVEL`
+Totals: `stage` 7 secrets; `stage-deploy` 15 secrets and 2 variables; `production` none.
 
-`CUSTOMER_KEY_SALT` must stay the same for a workspace. Changing it orphans the existing delivery history, because customer keys are HMACs of the salt.
+`stage` never gets `AIO_RUNTIME_AUTH` or project identifiers, so a PR test job cannot deploy.
+
+`CUSTOMER_KEY_SALT` must stay the same for a workspace. Changing it orphans existing delivery history, because customer keys are HMACs of the salt.
+
+App Management install and association actions use the workspace credential (`include-ims-credentials`, from `aio-commerce-lib-app` 2.2.0). That's why no `AIO_COMMERCE_AUTH_IMS_*` secrets are needed.
+
+**Known gap:** `AIO_COMMERCE_CONFIG_ENCRYPTION_KEY` is referenced by the generated configuration action but not set. The business configuration has no secret-type field today (only a URL). Add the key as a secret in each deploy environment before introducing a password-type field.
+
+## Credential register
+
+| Environment | Credential | Owner | Created | Rotate by | Revoke |
+|---|---|---|---|---|---|
+| `stage` / `stage-deploy` | OAuth Server-to-Server, Stage workspace (`CLIENTSECRET`) | Saroj Pant | 2026-12-08 | 2027-03-08 (every 90 days) | Developer Console: Stage workspace, OAuth Server-to-Server, delete the client secret. Then remove the secret from both GitHub Environments. |
+| `stage-deploy` | Runtime namespace auth (`AIO_RUNTIME_AUTH`) | Saroj Pant | 2026-12-08 | 2027-03-08 | Regenerate the namespace auth (Developer Console, Runtime), then update the secret. The old value stops working immediately. |
+| `stage-deploy` | `CUSTOMER_KEY_SALT` | Saroj Pant | 2026-12-03 | Not rotated (data key) | Treat as data. Rotating means migrating history keys. |
+| `production` | Production workspace credentials | Release owner (facilitator) | not created | n/a | n/a |
+
+Values are set from the owner's machine straight into GitHub (stdin to `gh secret set`, names printed only). Never paste them into chat, issues, PRs or documents. GitHub masks secret values in logs.
 
 ## Credential rotation
 
 1. In Developer Console, add a new client secret to the workspace's OAuth server-to-server credential.
-2. Update `CLIENTSECRET` (and `AIO_COMMERCE_AUTH_IMS_CLIENT_SECRETS`) in the matching GitHub Environments.
+2. Update `CLIENTSECRET` in both `stage` and `stage-deploy`.
 3. Re-run the latest Stage deployment and confirm Stage (below).
-4. Delete the old client secret in Developer Console.
+4. Delete the old client secret in Developer Console, and update the register's dates.
 
 To rotate `AIO_RUNTIME_AUTH`, regenerate the namespace auth, update the secret, then redeploy.
 
