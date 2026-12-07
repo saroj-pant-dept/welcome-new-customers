@@ -15,9 +15,17 @@ runs:
         mkdir -p evidence
         npm test 2>&1 | tee evidence/npm-test.txt
 
+    # Adobe's CLI from Adobe's pinned setup action. Never `npx aio`: on a clean
+    # runner that resolves the unrelated npm package named "aio" and runs it.
+    - name: Setup Adobe I/O CLI
+      uses: adobe/aio-cli-setup-action@5a7a7313f7024283e7eb384dc79b69b02effb307 # 1.3.0
+      with:
+        os: ubuntu-latest
+        version: 11.x.x
+
     - name: Build without credentials
       shell: bash
-      run: npx aio app build
+      run: aio app build
 
     # After the build: the Admin UI imports web-src/src/config.json, which
     # aio app build generates (gitignored), so a clean checkout has none.
