@@ -41,7 +41,10 @@ jobs:
     if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    environment: stage
+    # Use the stage secrets without creating a deployment record: a PR test is not a deployment.
+    environment:
+      name: stage
+      deployment: false
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
