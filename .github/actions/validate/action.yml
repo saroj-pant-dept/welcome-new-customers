@@ -15,13 +15,15 @@ runs:
         mkdir -p evidence
         npm test 2>&1 | tee evidence/npm-test.txt
 
-    - name: Typecheck (actions and Admin UI)
-      shell: bash
-      run: npm run typecheck
-
     - name: Build without credentials
       shell: bash
       run: npx aio app build
+
+    # After the build: the Admin UI imports web-src/src/config.json, which
+    # aio app build generates (gitignored), so a clean checkout has none.
+    - name: Typecheck (actions and Admin UI)
+      shell: bash
+      run: npm run typecheck
 
     - name: App Management artifacts match app.commerce.config
       shell: bash
