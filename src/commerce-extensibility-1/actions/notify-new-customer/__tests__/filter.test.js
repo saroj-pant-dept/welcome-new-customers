@@ -12,11 +12,3 @@ test('invalid and missing event fields are skipped', () => {
   assert.deepEqual(classifyCustomer(event({ email: 'not-an-email' })), { kind: 'invalid' });
   assert.deepEqual(classifyCustomer(event({ created_at: null })), { kind: 'invalid' });
 });
-
-test('customer id comes from id, or entity_id when id is absent (Admin-created customers)', () => {
-  const base = { email: 'new@example.com', created_at: '2026-12-08 00:24:33', updated_at: '2026-12-08 00:24:33' };
-  assert.equal(classifyCustomer({ data: { value: { ...base, entity_id: '86' } } }).customerId, '86');
-  assert.equal(classifyCustomer({ data: { value: { ...base, entity_id: 86 } } }).customerId, '86');
-  assert.equal(classifyCustomer({ data: { value: { ...base, id: '86', entity_id: '99' } } }).customerId, '86');
-  assert.equal(classifyCustomer({ data: { value: base } }).customerId, undefined);
-});

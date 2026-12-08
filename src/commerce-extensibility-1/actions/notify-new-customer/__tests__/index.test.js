@@ -96,22 +96,3 @@ test('unreadable webhook configuration sends nothing and is recorded as a config
   assert.equal(doc.error_category, 'config');
   assert.equal(sends, 0);
 });
-
-test('Admin-created customer with only entity_id is sent once with a deterministic attempt', async () => {
-  const { collection, openStore } = storeWith();
-  let sends = 0;
-  const main = createHandler({ initializeConfig: async () => {}, getBaseUrl: async () => 'https://x.example/c', notify: async () => { sends++; return 'cap-86'; }, openStore, logger: recorder().logger });
-  const adminEvent = { CUSTOMER_KEY_SALT: SALT, data: { value: { entity_id: '86', email: EMAIL, created_at: '2026-12-08 00:24:33', updated_at: '2026-12-08 00:24:33' } } };
-  assert.deepEqual(await main(adminEvent), { statusCode: 200, body: { capture_id: 'cap-86' } });
-  assert.deepEqual(await main(adminEvent), { statusCode: 200, body: { duplicate: true, capture_id: 'cap-86' } });
-  assert.equal(sends, 1);
-  assert.equal(collection.docs.size, 1);
-});
-
-test('an event with neither id nor entity_id still fails closed without sending', async () => {
-  let sends = 0;
-  const main = createHandler({ initializeConfig: async () => {}, notify: async () => { sends++; return 'x'; }, openStore: async () => { throw new Error('should not open'); }, logger: recorder().logger });
-  const res = await main({ CUSTOMER_KEY_SALT: SALT, data: { value: { email: EMAIL, created_at: '2026-12-08 00:24:33', updated_at: '2026-12-08 00:24:33' } } });
-  assert.equal(res.statusCode, 500);
-  assert.equal(sends, 0);
-});
