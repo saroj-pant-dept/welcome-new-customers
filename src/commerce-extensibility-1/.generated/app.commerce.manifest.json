@@ -35,6 +35,9 @@
                 "name": "id"
               },
               {
+                "name": "entity_id"
+              },
+              {
                 "name": "email"
               },
               {
@@ -72,6 +75,6 @@
     "displayName": "proj-f1b222e0-b309-4497-a92b-ed19b9968703",
     "id": "proj-f1b222e0-b309-4497-a92b-ed19b9968703",
     "upgradeMode": "manual",
-    "version": "1.1.0"
+    "version": "1.2.0"
   }
 }
