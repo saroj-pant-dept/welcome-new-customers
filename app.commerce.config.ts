@@ -5,7 +5,7 @@ export default defineConfig({
     id: 'proj-f1b222e0-b309-4497-a92b-ed19b9968703',
     displayName: 'proj-f1b222e0-b309-4497-a92b-ed19b9968703',
     description: 'Commerce App Builder application',
-    version: '1.1.0',
+    version: '1.2.0',
   },
   eventing: {
     commerce: [{
@@ -17,7 +17,8 @@ export default defineConfig({
         name: 'observer.customer_save_commit_after',
         label: 'Customer Saved',
         description: 'Customer entity saved after its transaction commits.',
-        fields: [{ name: 'id' }, { name: 'email' }, { name: 'created_at' }, { name: 'updated_at' }],
+        // entity_id as well as id: customers created in Admin arrive without `id`.
+        fields: [{ name: 'id' }, { name: 'entity_id' }, { name: 'email' }, { name: 'created_at' }, { name: 'updated_at' }],
         runtimeActions: ['customer-welcome/notify-new-customer'],
       }],
     }],
