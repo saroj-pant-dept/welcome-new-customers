@@ -2,6 +2,8 @@ web: web-src
 
 # The [pre-app-build, pre-app-dev, pre-app-run] hooks are auto-generated. Do not remove or manually edit.
 hooks:
+  # aio app test runs jest by default; this app uses node --test.
+  test: "node --test 'src/commerce-backend-ui-2/**/__tests__/*.test.js'"
   pre-app-build: EXTENSION=backend-ui/2 npx aio-commerce-lib-app hooks pre-app-build
   pre-app-dev: EXTENSION=backend-ui/2 npx aio-commerce-lib-app hooks pre-app-dev
   pre-app-run: EXTENSION=backend-ui/2 npx aio-commerce-lib-app hooks pre-app-run

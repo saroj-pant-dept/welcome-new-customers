@@ -1,5 +1,7 @@
 # The [pre-app-build] hooks are auto-generated. Do not remove or manually edit.
 hooks:
+  # aio app test runs jest by default; this app uses node --test.
+  test: "echo 'configuration/1: generated actions only, no unit tests'"
   pre-app-build: EXTENSION=configuration/1 npx aio-commerce-lib-app hooks pre-app-build
 
 operations:
@@ -21,7 +23,6 @@ runtimeManifest:
           web: yes
           runtime: nodejs:24
           inputs:
-            LOG_LEVEL: $LOG_LEVEL
             AIO_COMMERCE_CONFIG_ENCRYPTION_KEY: $AIO_COMMERCE_CONFIG_ENCRYPTION_KEY
           annotations:
             final: true
@@ -30,8 +31,8 @@ runtimeManifest:
           function: .generated/actions/app-management/scope-tree.js
           web: yes
           runtime: nodejs:24
-          inputs:
-            LOG_LEVEL: $LOG_LEVEL
           annotations:
             final: true
             require-adobe-auth: true
+      inputs:
+        LOG_LEVEL: $LOG_LEVEL
