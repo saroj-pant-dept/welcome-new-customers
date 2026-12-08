@@ -100,6 +100,10 @@ jobs:
           AIO_PROJECT_WORKSPACE_ID: ${{ secrets.AIO_PROJECT_WORKSPACE_ID }}
           AIO_PROJECT_WORKSPACE_NAME: ${{ secrets.AIO_PROJECT_WORKSPACE_NAME }}
           AIO_PROJECT_WORKSPACE_DETAILS_SERVICES: ${{ secrets.AIO_PROJECT_WORKSPACE_DETAILS_SERVICES }}
+          # IMS org for the App Management post-deploy upgrade hook (project.org.ims_org_id).
+          # aio config maps AIO_PROJECT_ORG_IMS__ORG__ID to it ("__" = "_"); without it the
+          # hook gets 403 org-mismatch. Same value as IMSORGID, so no new secret.
+          AIO_PROJECT_ORG_IMS__ORG__ID: ${{ secrets.IMSORGID }}
           # App inputs referenced as $VARS in the ext.config.yaml manifests. Adobe's
           # generated workflow omits these; without them the actions deploy unconfigured.
           CUSTOMER_KEY_SALT: ${{ secrets.CUSTOMER_KEY_SALT }}
